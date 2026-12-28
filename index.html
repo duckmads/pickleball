@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="author" content="duckmads"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pickleball V2.5.2</title>
+<link rel="stylesheet" href="css/fonts.css?v=2.5.2.5">
+<link rel="stylesheet" href="css/style.css?v=2.5.2.5">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="stats"><div>Vào sân<b id="sIn">0/0</b></div><div>Tỉ lệ<b id="sPct">–</b></div><div>Chuỗi<b id="sStreak">0</b></div><div>Hoàn hảo<b id="sBest">0</b></div></div>
+<div id="board" hidden><div id="rMe"><span id="nMe">Bạn</span><b id="pMe">0</b></div><div id="rAi"><span id="nAi">Máy</span><b id="pAi">0</b></div><span id="rally"></span></div>
+<button id="bMenu"><span id="now"></span><b>Tùy chọn (P)</b></button>
+<div id="msg" role="status"><div id="msgA"></div><div id="msgB"></div></div>
+<div id="cur" hidden><svg id="cSvg" width="220" height="220" viewBox="-110 -110 220 220" fill="none"><circle r="30" stroke="#1b1440" stroke-opacity=".7" stroke-width="15"/><path id="cS0"/><path id="cS1"/><path id="cS2"/><line id="cTick" stroke="#fff" stroke-width="3.5"/></svg><div id="tip" hidden></div></div>
+<div class="ch" id="ch0"><svg width="120" height="120" viewBox="-60 -60 120 120" fill="none"><circle r="30" stroke="#1b1440" stroke-opacity=".45" stroke-width="6"/><circle r="30" stroke="#fff" stroke-width="3" stroke-opacity=".9"/><circle r="3.5" fill="#fff"/></svg></div>
+<div class="ch" id="ch1"><svg width="120" height="120" viewBox="-60 -60 120 120" fill="none"><circle r="30" stroke="#1b1440" stroke-opacity=".45" stroke-width="6"/><circle r="30" stroke="#fff" stroke-width="3" stroke-opacity=".9"/><circle r="3.5" fill="#fff"/></svg></div>
+<div class="ch" id="ch2"><svg width="120" height="120" viewBox="-60 -60 120 120" fill="none"><circle r="30" stroke="#1b1440" stroke-opacity=".45" stroke-width="6"/><circle r="30" stroke="#fff" stroke-width="3" stroke-opacity=".9"/><circle r="3.5" fill="#fff"/></svg></div>
+<div id="near" hidden><svg id="nSvg" width="220" height="220" viewBox="-110 -110 220 220" fill="none"><circle r="30" stroke="#1b1440" stroke-opacity=".88" stroke-width="17"/><circle r="43" stroke="#1b1440" stroke-opacity=".88" stroke-width="10"/><circle id="gRing" r="43" stroke-width="5"/><path id="nS0"/><path id="nS1"/><path id="nS2"/><circle id="nVol" r="30" stroke-width="12" style="display:none"/><line id="nTick" stroke="#fff" stroke-width="3.5"/><text id="nName" y="68" text-anchor="middle" font-size="22" font-weight="800" stroke="#1b1440" stroke-width="6" stroke-linejoin="round" paint-order="stroke"></text></svg></div>
+<div id="bop" hidden><svg width="200" height="180" viewBox="-100 -90 200 180"><polygon points="76,-12 47,3 65,19 37,22 40,41 16,34 4,55 -11,35 -40,54 -34,25 -78,31 -46,7 -87,-6 -44,-13 -63,-37 -28,-29 -24,-50 -3,-36 15,-50 23,-31 52,-38 42,-17" fill="#ffd23f" stroke="#1b1440" stroke-width="5" stroke-linejoin="round"/><text y="14" text-anchor="middle" transform="rotate(-9)" font-size="40" font-weight="800" fill="#ff3d3d" stroke="#1b1440" stroke-width="7" stroke-linejoin="round" paint-order="stroke">BỐP!</text></svg></div>
+<div id="call" hidden></div>
+<div id="replay" hidden><b>CHIẾU LẠI</b><span id="rpText"></span><button tabindex="-1">Bỏ qua ▶▶</button></div>
+<div id="shot"></div>
+<div id="log"><div id="logs"></div><p id="logAvg"></p></div>
+<footer id="by" aria-hidden="true">duckmads</footer>
+<div id="start"><div id="card">
+  <div id="top"><h1>Pickleball V2.5.2</h1><div class="row"><button id="bGuide">Hướng dẫn</button><button id="bKeys">Phím điều khiển</button><button id="bFb" title="Mở Facebook ở thẻ mới">Góp ý</button><button id="back" hidden>← Quay lại</button></div></div>
+  <div id="main">
+    <div id="mains"></div>
+    <div id="drills"><div class="two"><div><h2>Bài tập (phím 1–5)</h2><div class="row" id="modes"></div></div><div><h2>Nhịp bắn</h2><div class="row" id="paces"></div></div></div>
+      <table id="cmp"></table><p class="note" id="missNote"></p><div class="row"><button id="bReset">Xóa thống kê</button></div></div>
+    <div id="picks">
+      <div><h2>Bạn chơi</h2><div class="cards" id="pickMe"></div></div>
+      <div id="boxMate"><h2>Đồng đội <small>(đội máy bốc ngẫu nhiên mỗi ván)</small></h2><div class="cards" id="pickMate"></div></div>
+      <div id="boxAi"><h2>Đối thủ</h2><div class="cards" id="pickAi"></div></div>
+      <div id="boxCourt"><h2>Sân</h2><div class="cards wide" id="pickCourt"></div></div>
+    </div>
+    <div class="two"><div><h2>Tốc độ game (T)</h2><div class="row" id="speeds"></div></div><div><h2>Khác</h2><div class="row"><button id="o_tips">Gợi ý cú đánh (H)</button><button id="o_sound">Tiếng và nhạc (M)</button><button id="o_log">Bảng tốc độ (L)</button><button id="o_low">Đồ họa nhẹ</button></div></div>
+      <label id="volBox">Nhạc nền <input type="range" id="vol" min="0" max="100" step="5"><b id="volN"></b></label></div>
+  </div>
+  <div id="guide" hidden><div id="quick"><h2>Tóm tắt</h2>
+    <p><b>Ngắm:</b> di chuột để đặt dấu +.</p>
+    <p><b>Lấy lực:</b> giữ chuột, giữ càng lâu bóng càng căng. <b>Thả</b> đúng lúc bóng tới để đánh.</p>
+    <p><b>Chuột trái:</b> đánh mạnh, bóng đi theo hướng dấu +.</p>
+    <p><b>Chuột phải:</b> đánh khéo, bóng rơi quanh dấu +. Lực càng đủ, bóng qua lưới càng thấp.</p>
+    <p><b>Hiện chữ Volley:</b> bấm ngay, không cần giữ.</p></div>
+  <h2 id="more">Chi tiết, dành cho ai muốn đọc thêm</h2><div id="cols">
+    <div>
+      <div id="ruleD"><h2>Đấu đôi 2v2</h2>
+      <p><b>Tới 11 điểm, cách 2. Chỉ đội đang giao mới ghi điểm.</b> Giao từ sau vạch cuối sang ô chéo, bóng phải qua bếp: giữ phím lấy lực, ngắm vào ô vàng. Mỗi đội có hai lượt giao rồi mới đổi giao (đội giao đầu ván chỉ có một). Ba số được đọc trước mỗi pha: điểm đội giao, điểm đội đỡ, lượt giao thứ mấy.</p>
+      <p><b>Cú trả giao và cú thứ ba đều phải để nảy</b>, sau đó đánh tự do. Vì vậy đội giao đứng cuối sân, đánh xong cú thứ ba mới lên. Lên tới vạch bếp cùng đồng đội là chỗ dễ thắng nhất.</p>
+      <p><b>Thấy vòng trắng là bóng của bạn.</b> Không thấy vòng là đồng đội lo; muốn giành thì bấm nút đánh sớm. Quả ở giữa mà cả hai cùng đỡ được thì ai chạm trước người đó đánh. Đồng đội tự giữ nửa sân còn lại, bạn sang bên nào thì bạn ấy sang bên kia. Bóng chạm người là thua pha đó.</p></div>
+      <div id="ruleS"><h2>Đấu đơn 1v1</h2>
+      <p><b>Cả sân, tới 11 điểm, cách 2. Chỉ người đang giao mới ghi điểm.</b> Mỗi bên có một lượt giao: thua pha lúc đang giao là đổi giao, điểm giữ nguyên. Giao từ sau vạch cuối sang ô chéo, bóng phải qua bếp: giữ phím lấy lực, ngắm vào ô vàng. Điểm của người giao <b>chẵn thì giao từ bên phải, lẻ thì bên trái</b>.</p>
+      <p><b>Cú trả giao và cú thứ ba đều phải để nảy</b>, sau đó đánh tự do. Người trả giao nên lên lưới ngay; người giao ở lại cuối sân tới khi có cú drop tốt. Một mình giữ cả sân, nên đánh xong thì về giữa, và nhắm vào khoảng trống.</p></div>
+      <div id="rule1"><h2>Đấu dink 1v1</h2>
+      <p>Đánh trong làn giữa sân, tới 11 điểm, cách 2. Cứ 2 điểm đổi người mở bóng. Mở bằng <b>đánh khéo</b> vào bếp bên kia, người nhận phải để bóng nảy; sau đó đánh tự do. Máy giơ vợt cao là sắp tấn công: chữ <b>Volley</b> hiện thì bấm để đỡ: <b>đánh khéo</b> ngắm vào bếp là block, <b>đánh mạnh</b> là phản công. <b>Bóng chạm người là mất điểm</b>, kể cả quả sắp ra ngoài, nên thấy bóng bay vào người thì đỡ hoặc né. Bóng sắp ra ngoài mà không trúng mình thì cứ để nó đi.</p></div>
+      <h2>Cách chơi</h2>
+      <ol class="how">
+        <li><b>Chạy tới sớm</b> bằng <b id="kM"></b>. Vòng trắng <b>trên sân</b> là chỗ bóng nảy lần đầu: chạy tới đó để đập hoặc volley. Vòng <b>trên không</b> là chỗ đánh sau khi nảy. Chấm màu là chỗ vợt gặp bóng: <span class="dot" style="background:#4be36a"></span> đứng tốt, <span class="dot" style="background:#ffd23c"></span> tạm, <span class="dot" style="background:#9aa3a8"></span> ngoài tầm.</li>
+        <li><b>Ngắm bằng chuột</b>: đánh mạnh chỉ cần đúng <b>hướng</b>, bóng tự đi sâu; đánh khéo thì rơi đúng dấu +. <b>Giữ phím chọn lực, thả là vung vợt</b>. Vòng lực đi theo người: chạy cho nó trùm lên vòng trên không (viền xanh), bóng bay vào giữa thì thả.</li>
+        <li><b>Đứng vững chờ bóng.</b> Elip quanh dấu + là vùng bóng có thể rơi. Chuẩn bị càng lâu elip càng nhỏ, đang chạy thì elip to.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Hai nút đánh</h2>
+      <p><b id="kP"></b> đánh mạnh: drive, smash. <b id="kT"></b> đánh khéo: dink, drop, ngắm sâu thì thành lob.</p>
+      <p>Vòng lực có 3 khung. <b>Đánh mạnh</b>: Nhẹ thì chậm, bổng, rơi ngắn; Vừa thì tới đích; Căng thì nhanh và sát lưới. <b>Đánh khéo</b>: khung nào cũng rơi quanh dấu +, Nhẹ thì bóng cao dễ bị đập, Căng thì bóng thấp sát lưới nhưng đang vội dễ rúc lưới. <b>Đang giữ phím thì chạy chậm lại</b>, giữ càng lâu càng chậm. <b>Vệt đỏ trên lưới</b> là phần bóng có thể rúc lưới: thấy đỏ nhiều thì thả sớm.</p>
+      <p>Tăng tốc gần lưới: đánh mạnh, giữ tới khung Căng. Bóng càng cao càng tăng tốc được nhiều.</p>
+      <p>Sau mỗi quả có 4 ô: <b>Chân, Đứng vững, Nhịp, Lực</b>. Đủ 4 dấu ✓ và vào sân là quả hoàn hảo.</p>
+      <p><b>Volley</b> (bóng chưa nảy, kể cả đập) không có thanh lực: chữ <b>Volley</b> hiện lên thì <b>bấm một trong hai nút</b> trước khi nó tắt, game tự vung đúng lúc. <b>Nút mạnh luôn đánh căng</b>; bóng tới căng thì phải đứng tốt mới phản căng được, đứng lệch thì bóng trả yếu dần. <b>Nút khéo</b>: ngắm vào bếp là hãm, ngắm sâu là đẩy nhẹ hơn. Bấm muộn, hoặc nháy trước khi chữ hiện, thì mất thăng bằng, elip nở to, bấm lại để đánh quả sau nảy. Không bấm thì không sao, cứ chờ nảy; muốn dink sau nảy thì giữ phím từ trước khi chữ hiện, hoặc bấm khi chữ đã tắt. Chân phải ở ngoài bếp màu cam.</p>
+      <h2>Phím nhanh</h2><p>7 đấu đôi, 8 đấu đơn, 6 đấu dink, 1–5 bài tập. T tốc độ, H gợi ý, M âm thanh, L bảng tốc độ, P hoặc Esc mở bảng này.</p>
+    </div>
+  </div></div>
+  <div id="keyPage" hidden><h2>Bấm vào ô để đổi phím</h2><div id="keys"></div><p class="note" id="keyMsg" role="status"></p><div class="row"><button id="keyReset">Phím mặc định</button></div></div>
+  <div id="foot"><button id="go">Bắt đầu</button><span id="sign">duckmads</span></div>
+</div></div>
+<script src="lib/three.global.js?v=2.5.2.5"></script>
+<script src="js/config.js?v=2.5.2.5"></script>
+<script src="js/physics.js?v=2.5.2.5"></script>
+<script src="js/shots.js?v=2.5.2.5"></script>
+<script src="js/mover.js?v=2.5.2.5"></script>
+<script src="js/match.js?v=2.5.2.5"></script>
+<script src="js/rival.js?v=2.5.2.5"></script>
+<script src="js/team.js?v=2.5.2.5"></script>
+<script src="js/squad.js?v=2.5.2.5"></script>
+<script src="js/music.js?v=2.5.2.5"></script>
+<script src="js/audio.js?v=2.5.2.5"></script>
+<script src="js/keys.js?v=2.5.2.5"></script>
+<script src="js/models.js?v=2.5.2.5"></script>
+<script src="js/player.js?v=2.5.2.5"></script>
+<script src="js/courts.js?v=2.5.2.5"></script>
+<script src="js/scene.js?v=2.5.2.5"></script>
+<script src="js/replay.js?v=2.5.2.5"></script>
+<script src="js/dem.js?v=2.5.2.5"></script>
+<script src="js/main.js?v=2.5.2.5"></script>
+</body>
+</html>
